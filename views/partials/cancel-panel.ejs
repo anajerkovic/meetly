@@ -1,0 +1,13 @@
+<%# Cancel hangout (F4.5), a disclosure instead of a modal. Locals: hangout, cancelReasonMax. %>
+<details class="card cancel-card">
+  <summary class="btn2 btn-sm btn-danger-outline full">Cancel hangout</summary>
+  <form class="cancel-form onwhite" method="post" action="/hangouts/<%= hangout.id %>/cancel">
+    <h2 class="sh sh-sm">Cancel hangout?</h2>
+    <p class="small">The hangout stays visible to the group, marked as cancelled. This cannot be undone.</p>
+    <div class="field">
+      <label for="cancel-reason">reason <span class="muted small">(optional)</span></label>
+      <input id="cancel-reason" name="reason" maxlength="<%= cancelReasonMax %>" placeholder="Rain all day">
+    </div>
+    <button class="btn btn-danger full" type="submit">Yes, cancel</button>
+  </form>
+</details>

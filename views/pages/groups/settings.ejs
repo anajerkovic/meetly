@@ -1,0 +1,50 @@
+<%- include('../../partials/back-link', { href: `/groups/${group.id}`, label: group.name }) %>
+<h1 class="pg-h page-title">Group settings</h1>
+
+<div class="settings">
+  <form class="card cream onwhite form-card" method="post" action="/groups/<%= group.id %>/settings">
+    <h2 class="sh sh-sm">Basics</h2>
+    <%- include('../../partials/group-fields') %>
+    <div class="row form-actions"><button class="btn" type="submit">Save changes</button></div>
+  </form>
+
+  <section class="card settings-card">
+    <h2 class="sh sh-sm">Invite link</h2>
+    <%- include('../../partials/invite-link', { inviteUrl }) %>
+    <form method="post" action="/groups/<%= group.id %>/invite/regenerate">
+      <button class="btn2 btn-sm" type="submit">Generate new link</button>
+    </form>
+    <p class="muted small">A new link makes the old one stop working. Use it if the link reached the wrong people.</p>
+  </section>
+
+  <section class="card members-card">
+    <h2 class="sh sh-sm">Members</h2>
+    <% members.forEach((member) => { %>
+      <div class="mem">
+        <%- include('../../partials/member-row', { member, currentUserId: currentUser.id }) %>
+        <% if (member.role !== 'admin') { %>
+          <form method="post" action="/groups/<%= group.id %>/members/<%= member.userId %>/promote">
+            <button class="btn2 btn-xs" type="submit" aria-label="Make <%= member.user.name %> admin">Make admin</button>
+          </form>
+          <form method="post" action="/groups/<%= group.id %>/members/<%= member.userId %>/remove">
+            <button class="btn2 btn-xs btn-danger-outline" type="submit" aria-label="Remove <%= member.user.name %>">Remove</button>
+          </form>
+        <% } %>
+      </div>
+    <% }) %>
+  </section>
+
+  <form class="card danger-card" method="post" action="/groups/<%= group.id %>/delete">
+    <div class="danger-text">
+      <b class="danger-title">Delete group</b>
+      <span class="muted small">All hangouts, answers and votes are deleted. This can't be undone.</span>
+      <label class="checkbox" for="field-confirm">
+        <input id="field-confirm" type="checkbox" name="confirm" required<% if (errors.delete) { %> aria-invalid="true" aria-describedby="field-confirm-error"<% } %>>Yes, delete "<%= group.name %>"
+      </label>
+      <% if (errors.delete) { %><p class="field-error" id="field-confirm-error"><%= errors.delete %></p><% } %>
+    </div>
+    <button class="btn btn-danger" type="submit">Delete group</button>
+  </form>
+</div>
+
+<script src="/js/copy-link.js" defer></script>

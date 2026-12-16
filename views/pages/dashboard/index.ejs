@@ -1,0 +1,61 @@
+<%# Dashboard (F9, without the notifications bell). %>
+<header class="page-head-row">
+  <div class="page-head">
+    <span class="muted"><%= today %></span>
+    <h1 class="pg-h">Hi, <%= greetingName %>!</h1>
+  </div>
+  <div class="row quick-actions">
+    <a class="btn2 btn-sm" href="/groups/new"><%- include('../../partials/icon', { name: 'users', size: 18 }) %>New group</a>
+    <a class="btn btn-sm" href="/hangouts/new"><%- include('../../partials/icon', { name: 'plus', size: 18, strokeWidth: 2.2 }) %>New hangout</a>
+  </div>
+</header>
+
+<div class="cols">
+  <section class="card dash-groups">
+    <div class="row space-between"><h2 class="sh">My groups</h2><a class="link small" href="/groups">All</a></div>
+    <% if (groups.length === 0) { %>
+      <p class="muted small">No groups yet. Create one and invite your friends.</p>
+    <% } %>
+    <% groups.forEach((group) => { %>
+      <a class="row dash-row" href="/groups/<%= group.id %>">
+        <%- include('../../partials/group-icon', { group, size: 48 }) %>
+        <span class="dash-row-text"><b><%= group.name %></b><span class="muted small"><%= group.detail %></span></span>
+        <%- include('../../partials/icon', { name: 'chevron-right', size: 18 }) %>
+      </a>
+    <% }) %>
+    <a class="add dash-add" href="/groups/new"><%- include('../../partials/icon', { name: 'plus', size: 18, strokeWidth: 2.2 }) %>New group</a>
+  </section>
+
+  <div class="dash-main">
+    <section class="card">
+      <div class="row dash-head"><h2 class="sh">Waiting for you</h2><span class="chip crm"><%= waiting.length %></span></div>
+      <% if (waiting.length === 0) { %>
+        <p class="muted small">You are all caught up. Nothing is waiting for your answer.</p>
+      <% } %>
+      <div class="dash-waiting">
+        <% waiting.forEach((hangout) => { %>
+          <a class="row waiting-row" href="/hangouts/<%= hangout.id %>">
+            <span class="dash-row-text"><b><%= hangout.title %></b><span class="muted small"><%= hangout.detail %></span></span>
+            <span class="chip <%= hangout.isUrgent ? 'no' : 'maybe' %>"><%= hangout.timeLeft %></span>
+            <span class="btn btn-xs" aria-hidden="true">Vote</span>
+          </a>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row space-between"><h2 class="sh">Next hangouts</h2><a class="link small" href="/archive">Archive</a></div>
+      <% if (upcoming.length === 0) { %>
+        <p class="muted small">No confirmed hangouts yet.</p>
+      <% } %>
+      <% upcoming.forEach((hangout) => { %>
+        <a class="row dash-row" href="/hangouts/<%= hangout.id %>">
+          <span class="date-block"><span class="tiny"><%= hangout.month %></span><span class="disp"><%= hangout.day %></span></span>
+          <span class="dash-row-text"><b><%= hangout.title %></b><span class="muted small"><%= hangout.detail %></span></span>
+          <span class="cat" aria-hidden="true"><%- include('../../partials/icon', { name: hangout.icon, size: 22 }) %></span>
+        </a>
+      <% }) %>
+    </section>
+
+  </div>
+</div>

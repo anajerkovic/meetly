@@ -1,0 +1,142 @@
+<%#
+  New hangout and edit hangout (F4.1–F4.5).
+  Times and places are rows of inputs. All MAX rows are in the page; rows past the visible
+  count are hidden and "Add time" / "Add place" (public/js/hangout-form.js) shows the next one.
+  Without JavaScript every row is shown (the <noscript> style), so the form still works.
+%>
+<%
+  const lengthLabel = (minutes) => {
+    const hours = minutes / 60;
+    if (minutes < 60) return `${minutes} minutes`;
+    return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  };
+%>
+<noscript><style>.form-row[hidden] { display: grid !important; }</style></noscript>
+
+<%- include('../../partials/back-link', backLink) %>
+<h1 class="pg-h page-title"><%= isEdit ? 'Edit hangout' : 'New hangout' %></h1>
+
+<div class="cols">
+  <form class="main hangout-form" id="hangout-form" method="post" action="<%= action %>" novalidate>
+
+    <section class="card form-step" aria-labelledby="step-what">
+      <%- include('../../partials/numbered-heading', { number: 1, text: 'What?', id: 'step-what' }) %>
+      <div class="onwhite form-step-fields">
+        <%- include('../../partials/form-field', { name: 'title', label: 'title', value: values.title, error: errors.title, required: true }) %>
+
+        <fieldset class="field picker">
+          <legend>category</legend>
+          <div class="category-picker">
+            <% categories.forEach((category) => { %>
+              <label class="kat-option">
+                <input type="radio" name="category" value="<%= category.key %>"<%= values.category === category.key ? ' checked' : '' %>>
+                <span class="kat"><%- include('../../partials/icon', { name: category.icon, size: 24 }) %><%= category.label %></span>
+              </label>
+            <% }) %>
+          </div>
+          <% if (errors.category) { %><p class="field-error"><%= errors.category %></p><% } %>
+        </fieldset>
+
+        <div class="field">
+          <label for="field-description">description <span class="muted small">(optional)</span></label>
+          <textarea id="field-description" name="description" rows="3"<% if (errors.description) { %> aria-invalid="true" aria-describedby="field-description-error"<% } %>><%= values.description ?? '' %></textarea>
+          <% if (errors.description) { %><p class="field-error" id="field-description-error"><%= errors.description %></p><% } %>
+        </div>
+      </div>
+    </section>
+
+    <section class="card form-step" aria-labelledby="step-when">
+      <%- include('../../partials/numbered-heading', { number: 2, text: 'When?', id: 'step-when' }) %>
+      <p class="muted small">Suggest <%= minTimes %> to <%= rows.maxTimes %> time options. Everyone marks whether they can make each one.</p>
+      <% if (isEdit) { %><p class="muted small">Removing a time option or changing its start also removes the answers given for it.</p><% } %>
+      <%- include('../../partials/form-section-error', { error: errors.times, id: 'times-error' }) %>
+
+      <div class="form-rows onwhite" data-rows="time">
+        <% for (let i = 0; i < rows.maxTimes; i += 1) { %>
+          <% const time = values.times[i] ?? { date: '', start: '', length: '' }; %>
+          <div class="form-row time-row"<%= i >= rows.visibleTimes ? ' hidden' : '' %>>
+            <div class="field">
+              <label for="time-date-<%= i %>">date</label>
+              <input id="time-date-<%= i %>" type="date" name="timeDate" value="<%= time.date %>">
+            </div>
+            <div class="field">
+              <label for="time-start-<%= i %>">start</label>
+              <input id="time-start-<%= i %>" type="time" name="timeStart" value="<%= time.start %>">
+            </div>
+            <div class="field">
+              <label for="time-length-<%= i %>">length</label>
+              <select id="time-length-<%= i %>" name="timeLength">
+                <option value="">no end time</option>
+                <% const choices = lengthChoices.includes(Number(time.length)) || !time.length ? lengthChoices : [...lengthChoices, Number(time.length)]; %>
+                <% choices.forEach((minutes) => { %>
+                  <option value="<%= minutes %>"<%= String(minutes) === String(time.length) ? ' selected' : '' %>><%= lengthLabel(minutes) %></option>
+                <% }) %>
+              </select>
+            </div>
+            <button class="x" type="button" data-remove-row hidden aria-label="Remove time <%= i + 1 %>"><%- include('../../partials/icon', { name: 'x', size: 18, strokeWidth: 2 }) %></button>
+          </div>
+        <% } %>
+      </div>
+      <button class="add" type="button" data-add-row="time" hidden><%- include('../../partials/icon', { name: 'plus', size: 18, strokeWidth: 2.2 }) %>Add time</button>
+    </section>
+
+    <section class="card form-step" aria-labelledby="step-where">
+      <%- include('../../partials/numbered-heading', { number: 3, text: 'Where?', id: 'step-where' }) %>
+      <p class="muted small">Suggest places to vote on. If the place is already settled, skip this step.</p>
+      <%- include('../../partials/form-section-error', { error: errors.places, id: 'places-error' }) %>
+
+      <div class="form-rows onwhite" data-rows="place">
+        <% for (let i = 0; i < rows.maxPlaces; i += 1) { %>
+          <% const place = values.places[i] ?? { id: '', name: '', address: '', mapsUrl: '', note: '' }; %>
+          <div class="form-row place-row"<%= i >= rows.visiblePlaces ? ' hidden' : '' %>>
+            <input type="hidden" name="placeId" value="<%= place.id %>">
+            <div class="field">
+              <label for="place-name-<%= i %>">place</label>
+              <input id="place-name-<%= i %>" name="placeName" value="<%= place.name %>">
+            </div>
+            <div class="field">
+              <label for="place-address-<%= i %>">address <span class="muted small">(optional)</span></label>
+              <input id="place-address-<%= i %>" name="placeAddress" value="<%= place.address %>">
+            </div>
+            <div class="field">
+              <label for="place-maps-<%= i %>">map link <span class="muted small">(optional)</span></label>
+              <input id="place-maps-<%= i %>" type="url" name="placeMapsUrl" value="<%= place.mapsUrl %>" placeholder="https://maps.google.com/...">
+            </div>
+            <div class="field">
+              <label for="place-note-<%= i %>">note <span class="muted small">(optional)</span></label>
+              <input id="place-note-<%= i %>" name="placeNote" value="<%= place.note %>" placeholder="has a terrace">
+            </div>
+            <button class="x" type="button" data-remove-row hidden aria-label="Remove place <%= i + 1 %>"><%- include('../../partials/icon', { name: 'x', size: 18, strokeWidth: 2 }) %></button>
+          </div>
+        <% } %>
+      </div>
+      <button class="add" type="button" data-add-row="place" hidden><%- include('../../partials/icon', { name: 'plus', size: 18, strokeWidth: 2.2 }) %>Add place</button>
+    </section>
+
+    <section class="card form-step" aria-labelledby="step-deadline">
+      <%- include('../../partials/numbered-heading', { number: 4, text: 'Deadline', id: 'step-deadline' }) %>
+      <div class="onwhite deadline-field">
+        <%- include('../../partials/form-field', { name: 'votingDeadline', label: 'voting closes', type: 'datetime-local', value: values.votingDeadline, error: errors.votingDeadline, required: true }) %>
+      </div>
+      <p class="muted small">Must be before the earliest time option. Times are in Croatian time (Europe/Zagreb).</p>
+    </section>
+  </form>
+
+  <aside class="side">
+    <p class="lbl">Summary</p>
+    <div class="card cream side-card">
+      <div class="row">
+        <%- include('../../partials/group-icon', { group, size: 48 }) %>
+        <div class="summary-text">
+          <b><%= group.name %></b>
+          <span class="small"><%= memberCount %> <%= memberCount === 1 ? 'member' : 'members' %> can vote</span>
+        </div>
+      </div>
+      <p class="small">Everyone in the group marks when they can go and votes for a place until the deadline.</p>
+      <button class="btn full btnx" type="submit" form="hangout-form"><%= isEdit ? 'Save changes' : 'Publish' %></button>
+      <a class="btn2 full btn-ghost" href="<%= backLink.href %>">Cancel</a>
+    </div>
+  </aside>
+</div>
+
+<script src="/js/hangout-form.js" defer></script>

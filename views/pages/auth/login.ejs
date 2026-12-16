@@ -1,0 +1,16 @@
+<form class="box" method="post" action="/login">
+  <a class="logo" href="/">MEETLY.</a>
+  <h1>Login.</h1>
+  <% if (locals.flash) { %>
+    <p class="form-error" role="alert"><%- include('../../partials/icon', { name: 'alert', size: 18, strokeWidth: 2 }) %><%= flash.message %></p>
+  <% } %>
+  <%- include('../../partials/form-field', { name: 'email', label: 'email', type: 'email', value: values.email, error: errors.email, autocomplete: 'email', required: true }) %>
+  <%- include('../../partials/form-field', { name: 'password', label: 'password', type: 'password', error: errors.password, autocomplete: 'current-password', required: true }) %>
+  <% if (formError) { %>
+    <p class="form-error" role="alert"><%- include('../../partials/icon', { name: 'alert', size: 18, strokeWidth: 2 }) %><%= formError %></p>
+  <% } %>
+  <div class="auth-actions">
+    <button class="btn full btnx auth-submit" type="submit">Login</button>
+  </div>
+  <p class="small center">No account yet? <a class="link" href="/register">Register</a></p>
+</form>

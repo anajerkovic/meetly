@@ -1,0 +1,35 @@
+<header class="page-head-row">
+  <h1 class="pg-h">My groups</h1>
+  <a class="btn2 btn-sm" href="/groups/new"><%- include('../../partials/icon', { name: 'plus', size: 18, strokeWidth: 2.2 }) %>New group</a>
+</header>
+
+<% if (groups.length === 0) { %>
+  <section class="empty">
+    <span class="cat bg-yellow empty-icon"><%- include('../../partials/icon', { name: 'users', size: 28 }) %></span>
+    <h2 class="sh">No groups yet</h2>
+    <p class="muted">Create a group for your friends, then share the invite link.</p>
+    <a class="btn" href="/groups/new">Create a group</a>
+  </section>
+<% } else { %>
+  <div class="cards group-cards">
+    <% groups.forEach((group) => { %>
+      <a class="card group-card" href="/groups/<%= group.id %>">
+        <div class="row space-between">
+          <%- include('../../partials/group-icon', { group, size: 56 }) %>
+          <% if (group.role === 'admin') { %><span class="chip teal">admin</span><% } %>
+        </div>
+        <div class="group-card-text">
+          <p class="disp group-card-name"><%= group.name %></p>
+          <span class="muted small">
+            <%= group.memberCount %> <%= group.memberCount === 1 ? 'member' : 'members' %> ·
+            <% if (group.activeHangoutCount === 0) { %>nothing planned<% } else { %><%= group.activeHangoutCount %> active <%= group.activeHangoutCount === 1 ? 'hangout' : 'hangouts' %><% } %>
+          </span>
+        </div>
+        <div class="stack">
+          <% group.previewMembers.forEach((user) => { %><%- include('../../partials/avatar', { user, size: 30 }) %><% }) %>
+        </div>
+      </a>
+    <% }) %>
+    <a class="add add-tile" href="/groups/new"><%- include('../../partials/icon', { name: 'plus', size: 22, strokeWidth: 2.2 }) %>Create a new group</a>
+  </div>
+<% } %>

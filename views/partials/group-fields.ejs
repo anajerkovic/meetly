@@ -1,0 +1,38 @@
+<%#
+  Fields shared by "New group" and "Group settings" (F3.1, F3.4).
+  Icon and colour are radio groups styled as tiles and swatches, so they work without JavaScript.
+  Locals: values, errors, icons, colors.
+%>
+<%- include('form-field', { name: 'name', label: 'group name', value: values.name, error: errors.name, required: true }) %>
+
+<fieldset class="field picker">
+  <legend>icon</legend>
+  <div class="icon-picker">
+    <% icons.forEach((icon) => { %>
+      <label class="kat-option">
+        <input type="radio" name="icon" value="<%= icon %>"<%= values.icon === icon ? ' checked' : '' %>>
+        <span class="kat"><%- include('icon', { name: icon, size: 24 }) %><span class="sr-only"><%= icon %></span></span>
+      </label>
+    <% }) %>
+  </div>
+  <% if (errors.icon) { %><p class="field-error"><%= errors.icon %></p><% } %>
+</fieldset>
+
+<fieldset class="field picker">
+  <legend>colour</legend>
+  <div class="row swatches">
+    <% colors.forEach((color) => { %>
+      <label class="swatch-option">
+        <input type="radio" name="color" value="<%= color %>"<%= values.color === color ? ' checked' : '' %>>
+        <span class="swatch bg-<%= color %>"><span class="sr-only"><%= color %></span></span>
+      </label>
+    <% }) %>
+  </div>
+  <% if (errors.color) { %><p class="field-error"><%= errors.color %></p><% } %>
+</fieldset>
+
+<div class="field">
+  <label for="field-description">description <span class="muted small">(optional)</span></label>
+  <textarea id="field-description" name="description" rows="4"<% if (errors.description) { %> aria-invalid="true" aria-describedby="field-description-error"<% } %>><%= values.description ?? '' %></textarea>
+  <% if (errors.description) { %><p class="field-error" id="field-description-error"><%= errors.description %></p><% } %>
+</div>

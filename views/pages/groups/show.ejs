@@ -1,0 +1,54 @@
+<%- include('../../partials/back-link', { href: '/groups', label: 'My groups' }) %>
+
+<header class="group-head">
+  <%- include('../../partials/group-icon', { group, size: 76 }) %>
+  <div class="group-head-text">
+    <h1 class="pg-h"><%= group.name %></h1>
+    <% if (group.description) { %><p class="muted"><%= group.description %></p><% } %>
+  </div>
+  <% if (isAdmin) { %>
+    <a class="btn2 btn-sm" href="/groups/<%= group.id %>/settings"><%- include('../../partials/icon', { name: 'settings', size: 18 }) %>Settings</a>
+  <% } %>
+  <a class="btn btn-sm" href="/groups/<%= group.id %>/hangouts/new"><%- include('../../partials/icon', { name: 'plus', size: 18, strokeWidth: 2.2 }) %>New hangout</a>
+</header>
+
+<div class="cols">
+  <div class="main">
+    <section class="stack-section">
+      <h2 class="sh">Active hangouts</h2>
+      <% if (activeHangouts.length === 0) { %>
+        <p class="muted">Nothing planned yet. Start a hangout and let everyone vote.</p>
+      <% } %>
+      <% activeHangouts.forEach((hangout) => { %><%- include('../../partials/hangout-card', { hangout }) %><% }) %>
+    </section>
+
+    <% if (pastHangouts.length > 0) { %>
+      <section class="stack-section">
+        <div class="row space-between"><h2 class="sh">Past hangouts</h2><a class="link small" href="/archive">All</a></div>
+        <% pastHangouts.forEach((hangout) => { %><%- include('../../partials/hangout-card', { hangout }) %><% }) %>
+      </section>
+    <% } %>
+  </div>
+
+  <aside class="side">
+    <section class="card cream side-card">
+      <h2 class="sh sh-sm">Invite people</h2>
+      <%- include('../../partials/invite-link', { inviteUrl }) %>
+    </section>
+
+    <%- include('../../partials/crew-stats', { stats }) %>
+
+    <section class="card members-card">
+      <h2 class="sh sh-sm">Members (<%= members.length %>)</h2>
+      <% members.forEach((member) => { %>
+        <div class="mem"><%- include('../../partials/member-row', { member, currentUserId: currentUser.id }) %></div>
+      <% }) %>
+    </section>
+
+    <form method="post" action="/groups/<%= group.id %>/leave">
+      <button class="btn2 btn-sm btn-danger-outline full" type="submit">Leave group</button>
+    </form>
+  </aside>
+</div>
+
+<script src="/js/copy-link.js" defer></script>

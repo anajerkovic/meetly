@@ -1,0 +1,75 @@
+<%#
+  Confirmed and done hangouts (F8.2): what, when, where,
+  who can make it, and the calendar buttons (only while confirmed; a done hangout has no actions).
+  Locals: hangout, final, voting, chip, organizerName, canCancel, cancelReasonMax, calendarLink.
+%>
+<% const isConfirmed = hangout.status === 'confirmed'; %>
+<section class="final-card">
+  <div class="grad final-date" aria-hidden="true">
+    <span class="final-date-small"><%= final.day.weekday.toUpperCase() %></span>
+    <span class="disp final-date-day"><%= final.day.day %></span>
+    <span class="final-date-small"><%= final.day.month.toUpperCase() %></span>
+  </div>
+  <div class="final-info">
+    <div class="row final-meta">
+      <span class="chip <%= chip.className %>"><%= chip.label %></span>
+      <span class="small">Organised by <%= organizerName %></span>
+    </div>
+    <h1 class="pg-h final-title"><%= hangout.title %></h1>
+    <div class="final-facts">
+      <div class="final-fact">
+        <%- include('icon', { name: 'clock', size: 20 }) %>
+        <div><span class="muted tiny">When</span><b><%= final.day.weekday %>, <%= final.day.month %> <%= final.day.day %></b><span class="small"><%= final.time %></span></div>
+      </div>
+      <div class="final-fact">
+        <%- include('icon', { name: 'pin', size: 20 }) %>
+        <div><span class="muted tiny">Where</span><b><%= final.place?.name ?? 'Not set' %></b><% if (final.place?.address) { %><span class="small"><%= final.place.address %></span><% } %></div>
+      </div>
+      <div class="final-fact">
+        <%- include('icon', { name: 'users', size: 20 }) %>
+        <div><span class="muted tiny">Who</span><b><%= voting.attendees.length %> of <%= voting.memberCount %> can make it</b></div>
+      </div>
+    </div>
+    <% if (isConfirmed) { %>
+      <div class="row final-actions">
+        <%# Opens Google Calendar with the event filled in; the user clicks Save there (F4.7). %>
+        <a class="btn" href="<%= calendarLink %>" target="_blank" rel="noopener noreferrer"><%- include('icon', { name: 'calendar', size: 18 }) %>Add to Google Calendar</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<div class="cols">
+  <div class="main">
+    <% if (hangout.description) { %>
+      <section class="card plan-card">
+        <h2 class="sh">About</h2>
+        <p><%= hangout.description %></p>
+      </section>
+    <% } %>
+    <% if (final.place) { %>
+      <section class="card plan-card">
+        <h2 class="sh">Place</h2>
+        <div class="row space-between place-final">
+          <div class="plan-row-text"><b><%= final.place.name %></b><% if (final.place.address) { %><span class="muted small"><%= final.place.address %></span><% } %><% if (final.place.note) { %><span class="chip crm"><%= final.place.note %></span><% } %></div>
+          <% if (final.place.mapsUrl) { %><a class="btn2 btn-sm" href="<%= final.place.mapsUrl %>" target="_blank" rel="noopener noreferrer">Open in Google Maps</a><% } %>
+        </div>
+      </section>
+    <% } %>
+  </div>
+
+  <aside class="side">
+    <section class="card members-card">
+      <h2 class="sh sh-sm">Who can make it (<%= voting.attendees.length %>/<%= voting.memberCount %>)</h2>
+      <% if (voting.attendees.length === 0) { %><p class="small">Nobody answered Can go or Maybe for this time.</p><% } %>
+      <% voting.attendees.forEach(({ user, answer }) => { %>
+        <div class="mem">
+          <%- include('avatar', { user, size: 34 }) %>
+          <span class="mem-name"><%= user.name %><%= user.id === currentUser.id ? ' (you)' : '' %></span>
+          <span class="chip <%= answer %>"><%= answer === 'yes' ? 'Can go' : 'Maybe' %></span>
+        </div>
+      <% }) %>
+    </section>
+    <% if (canCancel) { %><%- include('cancel-panel', { hangout, cancelReasonMax }) %><% } %>
+  </aside>
+</div>

@@ -1,0 +1,9 @@
+<div class="error-page">
+  <a class="logo error-logo" href="/">MEETLY.</a>
+  <section class="card cream error-card">
+    <p class="error-code"><%= status %></p>
+    <h1 class="error-title"><%= page.title %></h1>
+    <p class="error-message"><%= page.message %></p>
+    <a class="btn" href="<%= page.action.href %>"><%= page.action.label %></a>
+  </section>
+</div>

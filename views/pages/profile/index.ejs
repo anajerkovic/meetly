@@ -1,0 +1,55 @@
+<%# Profile (F2): separate forms for details, photo, password and deleting the account. %>
+<div class="profile">
+  <h1 class="pg-h page-title">Profile</h1>
+
+  <section class="card cream onwhite profile-card">
+    <form class="avatar-form" method="post" action="/profile/avatar" enctype="multipart/form-data">
+      <%- include('../../partials/avatar', { user, size: 96 }) %>
+      <label class="sr-only" for="avatar-file">New photo</label>
+      <input class="file-input" id="avatar-file" type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+      <button class="btn2 btn-xs btn-ghost" type="submit">Change photo</button>
+      <span class="muted tiny">JPEG, PNG or WebP, up to 2 MB</span>
+    </form>
+
+    <form class="profile-fields" method="post" action="/profile">
+      <div class="two-cols">
+        <%- include('../../partials/form-field', { name: 'name', label: 'full name', value: profile.values.name, error: profile.errors.name, autocomplete: 'name', required: true }) %>
+        <%- include('../../partials/form-field', { name: 'nickname', label: 'nickname (optional)', value: profile.values.nickname, error: profile.errors.nickname, autocomplete: 'nickname' }) %>
+      </div>
+      <div class="field">
+        <label for="field-email">email</label>
+        <input id="field-email" type="email" value="<%= user.email %>" readonly aria-describedby="email-note">
+        <span class="muted tiny" id="email-note">Your email is used to sign in and cannot be changed.</span>
+      </div>
+      <button class="btn profile-save" type="submit">Save profile</button>
+    </form>
+  </section>
+
+
+  <section class="card onwhite settings-card">
+    <h2 class="sh sh-sm">Change password</h2>
+    <form class="password-form" method="post" action="/profile/password">
+      <div class="three-cols">
+        <%- include('../../partials/form-field', { name: 'currentPassword', label: 'current password', type: 'password', error: password.errors.currentPassword, autocomplete: 'current-password' }) %>
+        <%- include('../../partials/form-field', { name: 'newPassword', label: 'new password', type: 'password', error: password.errors.newPassword, autocomplete: 'new-password' }) %>
+        <%- include('../../partials/form-field', { name: 'confirmNewPassword', label: 'repeat new', type: 'password', error: password.errors.confirmNewPassword, autocomplete: 'new-password' }) %>
+      </div>
+      <button class="btn2" type="submit">Change password</button>
+    </form>
+  </section>
+
+  <section class="card danger-card">
+    <div class="danger-text">
+      <p class="danger-title">Delete account</p>
+      <p class="small">
+        Your answers, votes and group memberships are removed. Hangouts you organise that are
+        still being planned or confirmed are cancelled. Groups where you are the only admin get
+        a new admin, and groups with nobody else in them are deleted. This cannot be undone.
+      </p>
+    </div>
+    <form class="delete-form onwhite" method="post" action="/profile/delete">
+      <%- include('../../partials/form-field', { name: 'confirmation', label: 'your password', type: 'password', error: remove.errors.confirmation, autocomplete: 'current-password' }) %>
+      <button class="btn btn-danger" type="submit">Delete my account</button>
+    </form>
+  </section>
+</div>

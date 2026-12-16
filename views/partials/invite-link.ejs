@@ -1,0 +1,6 @@
+<%# Invite link with a copy button; the button only appears when JavaScript runs (public/js/copy-link.js). %>
+<div class="invite-link">
+  <input class="invite-url" type="text" value="<%= inviteUrl %>" readonly aria-label="Invite link">
+  <button class="btn copy-button" type="button" data-copy-target=".invite-url" hidden>Copy</button>
+</div>
+<p class="copy-status small" role="status"></p>

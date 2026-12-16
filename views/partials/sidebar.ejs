@@ -1,0 +1,29 @@
+<%
+  // Marks the current section; e.g. /groups/123 keeps "My groups" active.
+  const navItems = [
+    { href: '/dashboard', label: 'Dashboard', icon: 'home' },
+    { href: '/groups', label: 'My groups', icon: 'users' },
+    { href: '/archive', label: 'Archive', icon: 'clock' },
+    { href: '/about', label: 'About', icon: 'star' },
+  ];
+  const isActive = (href) => currentPath === href || currentPath.startsWith(`${href}/`);
+%>
+<aside class="sb">
+  <a class="logo" href="/dashboard">MEETLY.</a>
+  <nav aria-label="Main">
+    <% navItems.forEach((item) => { %>
+      <a class="nv<%= isActive(item.href) ? ' on' : '' %>" href="<%= item.href %>"<% if (isActive(item.href)) { %> aria-current="page"<% } %>>
+        <%- include('icon', { name: item.icon }) %><%= item.label %>
+      </a>
+    <% }) %>
+  </nav>
+  <a class="btn" href="/hangouts/new"><%- include('icon', { name: 'plus', size: 18, strokeWidth: 2.4 }) %>New hangout</a>
+  <% if (locals.currentUser) { %>
+    <a class="me" href="/profile">
+      <%- include('avatar', { user: currentUser, size: 40 }) %><%= currentUser.name %>
+    </a>
+    <form class="logout" method="post" action="/logout">
+      <button class="link-button small" type="submit">Log out</button>
+    </form>
+  <% } %>
+</aside>

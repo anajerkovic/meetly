@@ -1,0 +1,32 @@
+<%#
+  Crew stats card on the group page (F10), counted from done hangouts only.
+  Locals: stats (null shows the empty state).
+%>
+<%
+  const rows = stats ? [
+    { icon: 'check', label: 'Most often can go', value: stats.mostReliable?.names, detail: stats.mostReliable?.detail },
+    { icon: 'star', label: 'Top organiser', value: stats.topOrganiser?.names, detail: stats.topOrganiser?.detail },
+    { icon: 'pin', label: 'Favourite place', value: stats.favouritePlace?.name, detail: stats.favouritePlace?.detail },
+    { icon: 'clock', label: 'Last hangout', value: stats.lastHangout },
+  ] : [];
+%>
+<section class="card stats-card" aria-labelledby="crew-stats-title">
+  <h2 class="sh sh-sm" id="crew-stats-title">Crew stats</h2>
+  <% if (!stats) { %>
+    <p class="muted small">No finished hangouts yet. Stats appear after your first hangout together.</p>
+  <% } else { %>
+    <p class="muted small">From <%= stats.hangoutCount %> finished <%= stats.hangoutCount === 1 ? 'hangout' : 'hangouts' %></p>
+    <dl class="stats-list">
+      <% rows.forEach((row) => { %>
+        <div class="stat-row">
+          <span class="cat stat-icon" aria-hidden="true"><%- include('icon', { name: row.icon, size: 18 }) %></span>
+          <dt class="muted tiny"><%= row.label %></dt>
+          <dd>
+            <b><%= row.value ?? 'Nobody yet' %></b>
+            <% if (row.value && row.detail) { %><span class="muted small"><%= row.detail %></span><% } %>
+          </dd>
+        </div>
+      <% }) %>
+    </dl>
+  <% } %>
+</section>

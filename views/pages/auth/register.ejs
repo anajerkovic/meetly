@@ -1,0 +1,12 @@
+<form class="box" method="post" action="/register">
+  <a class="logo" href="/">MEETLY.</a>
+  <h1>Register.</h1>
+  <%- include('../../partials/form-field', { name: 'name', label: 'name', value: values.name, error: errors.name, autocomplete: 'name', required: true }) %>
+  <%- include('../../partials/form-field', { name: 'email', label: 'email', type: 'email', value: values.email, error: errors.email, autocomplete: 'email', required: true }) %>
+  <%- include('../../partials/form-field', { name: 'password', label: 'password', type: 'password', error: errors.password, autocomplete: 'new-password', required: true }) %>
+  <%- include('../../partials/form-field', { name: 'confirmPassword', label: 'confirm password', type: 'password', error: errors.confirmPassword, autocomplete: 'new-password', required: true }) %>
+  <div class="auth-actions">
+    <button class="btn full btnx auth-submit" type="submit">Register</button>
+  </div>
+  <p class="small center">Already have an account? <a class="link" href="/login">Login</a></p>
+</form>

@@ -1,0 +1,10 @@
+<%
+  // Photo if uploaded, otherwise initials on the user's colour (F2.1).
+  const initials = user.name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+  const avatarSize = locals.size || 36;
+%>
+<% if (user.avatarUrl) { %>
+  <img class="av" src="<%= user.avatarUrl %>" alt="" width="<%= avatarSize %>" height="<%= avatarSize %>">
+<% } else { %>
+  <span class="av bg-<%= user.avatarColor %>" style="width: <%= avatarSize %>px; height: <%= avatarSize %>px" aria-hidden="true"><%= initials %></span>
+<% } %>

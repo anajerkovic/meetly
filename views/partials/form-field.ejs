@@ -1,0 +1,17 @@
+<%#
+  Label + input + error message. Locals: name, label, type (default text), value, error,
+  autocomplete, required. The error is linked to the input so screen readers announce it.
+%>
+<%
+  const fieldId = `field-${name}`;
+  const errorId = `${fieldId}-error`;
+%>
+<div class="field">
+  <label for="<%= fieldId %>"><%= label %></label>
+  <input id="<%= fieldId %>" name="<%= name %>" type="<%= locals.type || 'text' %>"
+    value="<%= locals.value ?? '' %>"
+    <% if (locals.autocomplete) { %>autocomplete="<%= autocomplete %>"<% } %>
+    <% if (locals.required) { %>required<% } %>
+    <% if (locals.error) { %>aria-invalid="true" aria-describedby="<%= errorId %>"<% } %>>
+  <% if (locals.error) { %><p class="field-error" id="<%= errorId %>"><%= error %></p><% } %>
+</div>

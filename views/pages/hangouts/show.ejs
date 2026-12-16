@@ -1,0 +1,161 @@
+<%#
+  Hangout page: voting, confirmed card, or cancelled.
+  While voting is open the time options and places are one form (POST /respond); after the
+  deadline, and in other statuses, the same parts are shown read-only.
+%>
+<%- include('../../partials/back-link', { href: `/groups/${group.id}`, label: group.name }) %>
+
+<% if (final && ['confirmed', 'done'].includes(hangout.status)) { %>
+  <%- include('../../partials/hangout-final', { hangout, final, voting, chip, organizerName, canCancel, cancelReasonMax, calendarLink }) %>
+<% } else { %>
+
+<% if (hangout.status === 'cancelled') { %>
+  <div class="banner banner-no" role="status">
+    <%- include('../../partials/icon', { name: 'ban', size: 22 }) %>
+    <div class="banner-text">
+      <b>This hangout was cancelled</b>
+      <span><%= organizerName %> cancelled it on <%= cancelledOn %><% if (hangout.cancelReason) { %>: “<%= hangout.cancelReason %>”<% } else { %>.<% } %></span>
+    </div>
+  </div>
+<% } %>
+
+<header class="hangout-head<%= hangout.status === 'cancelled' ? ' is-cancelled' : '' %>">
+  <span class="cat cat-lg bg-yellow" aria-hidden="true"><%- include('../../partials/icon', { name: icon, size: 32 }) %></span>
+  <div class="hangout-head-text">
+    <div class="row hangout-title-row">
+      <h1 class="pg-h hangout-title"><%= hangout.title %></h1>
+      <span class="chip <%= chip.className %>"><%= chip.label %></span>
+    </div>
+    <span class="muted"><%= categoryLabel %> · organised by <%= organizerName %><% if (hangout.description) { %> · <%= hangout.description %><% } %></span>
+  </div>
+  <% if (canEdit) { %>
+    <a class="btn2 btn-sm" href="/hangouts/<%= hangout.id %>/edit">Edit</a>
+  <% } %>
+</header>
+
+<% if (hangout.status === 'voting') { %>
+  <div class="banner banner-cream" role="status">
+    <%- include('../../partials/icon', { name: 'clock', size: 20 }) %>
+    <span>
+      <% if (votingOpen) { %><b>Voting closes</b> <%= deadline %>.<% } else { %><b>Voting closed</b> on <%= deadline %>.<% } %>
+      <%= voting.answeredCount %> of <%= voting.memberCount %> members have answered.
+    </span>
+  </div>
+<% } %>
+
+<div class="cols">
+  <% if (hangout.status === 'cancelled') { %>
+    <div class="main">
+      <section class="card plan-card">
+        <h2 class="sh">Time options</h2>
+        <% voting.times.forEach((time) => { %>
+          <div class="plan-row">
+            <%- include('../../partials/icon', { name: 'calendar', size: 20 }) %>
+            <div class="plan-row-text"><b><%= time.date %></b><span class="muted small"><%= time.time %></span></div>
+          </div>
+        <% }) %>
+      </section>
+      <% if (voting.places.length > 0) { %>
+        <section class="card plan-card">
+          <h2 class="sh">Where?</h2>
+          <% voting.places.forEach((place) => { %>
+            <div class="plan-row">
+              <%- include('../../partials/icon', { name: 'pin', size: 20 }) %>
+              <div class="plan-row-text"><b><%= place.name %></b><% if (place.address) { %><span class="muted small"><%= place.address %></span><% } %></div>
+            </div>
+          <% }) %>
+        </section>
+      <% } %>
+    </div>
+  <% } else { %>
+    <form class="main" method="post" action="/hangouts/<%= hangout.id %>/respond">
+
+      <section class="card plan-card">
+        <div class="row space-between section-head">
+          <h2 class="sh">When can you go?</h2>
+          <span class="muted small"><%= votingOpen ? 'You can change this until voting closes' : 'Voting closed' %></span>
+        </div>
+        <% voting.times.forEach((time) => { %>
+          <%- include('../../partials/time-option-row', { time, editable: votingOpen }) %>
+        <% }) %>
+      </section>
+
+      <section class="card plan-card">
+        <h2 class="sh">Everyone's answers</h2>
+        <%- include('../../partials/availability-table', { voting }) %>
+      </section>
+
+      <% if (voting.places.length > 0) { %>
+        <section class="card plan-card">
+          <h2 class="sh">Where?</h2>
+          <p class="muted small">Vote for every place that works for you.</p>
+          <% voting.places.forEach((place) => { %>
+            <%- include('../../partials/place-option-row', { place, editable: votingOpen }) %>
+          <% }) %>
+        </section>
+      <% } %>
+
+      <% if (votingOpen) { %>
+        <div class="row form-actions">
+          <button class="btn btnx" type="submit">Save my answers</button>
+        </div>
+      <% } %>
+    </form>
+  <% } %>
+
+  <aside class="side">
+    <% if (canConfirm) { %><%- include('../../partials/confirm-panel', { hangout, voting }) %><% } %>
+
+    <% if (hangout.status === 'voting') { %>
+      <section class="card best-card">
+        <p class="lbl best-label">Best time so far</p>
+        <% if (voting.best) { %>
+          <p class="disp best-time"><%= voting.best.label %></p>
+          <span class="small"><%= voting.best.counts.yes %> can go · <%= voting.best.counts.maybe %> maybe · <%= voting.best.score %> points</span>
+          <% if (voting.bestPlaceName) { %><span class="small">Top place: <b><%= voting.bestPlaceName %></b></span><% } %>
+          <% if (voting.runnersUp.length > 0) { %>
+            <div class="runners-up">
+              <span class="muted tiny">Next best</span>
+              <% voting.runnersUp.forEach((option) => { %>
+                <span class="small"><%= option.label %> · <%= option.score %> points</span>
+              <% }) %>
+            </div>
+          <% } %>
+        <% } else { %>
+          <span class="small">Nobody has answered yet.</span>
+        <% } %>
+      </section>
+
+      <section class="card side-card">
+        <h2 class="sh sh-sm">Not answered yet</h2>
+        <% if (voting.notAnswered.length === 0) { %>
+          <p class="small">Everyone has answered.</p>
+        <% } else { %>
+          <% voting.notAnswered.forEach((user) => { %>
+            <div class="row member-cell"><%- include('../../partials/avatar', { user, size: 30 }) %><span class="small"><%= user.name %><%= user.id === currentUser.id ? ' (you)' : '' %></span></div>
+          <% }) %>
+        <% } %>
+      </section>
+    <% } %>
+
+    <section class="card cream side-card">
+      <p class="lbl">Details</p>
+      <div class="detail-line"><span>Group</span><b><%= group.name %></b></div>
+      <div class="detail-line"><span>Time options</span><b><%= voting.times.length %></b></div>
+      <div class="detail-line"><span>Places</span><b><%= voting.places.length || 'none' %></b></div>
+      <div class="detail-line"><span>Voting closes</span><b><%= deadline %></b></div>
+      <% if (isOrganizer && votingOpen) { %>
+        <form method="post" action="/hangouts/<%= hangout.id %>/close">
+          <button class="btn2 btn-sm full" type="submit">Close voting now</button>
+        </form>
+      <% } %>
+    </section>
+
+    <% if (canCancel) { %><%- include('../../partials/cancel-panel', { hangout, cancelReasonMax }) %><% } %>
+
+    <% if (hangout.status === 'cancelled') { %>
+      <a class="btn full" href="/groups/<%= group.id %>/hangouts/new"><%- include('../../partials/icon', { name: 'plus', size: 18, strokeWidth: 2.2 }) %>Suggest a new hangout</a>
+    <% } %>
+  </aside>
+</div>
+<% } %>

@@ -1,0 +1,49 @@
+<%#
+  Everyone's answers (F5.2): members in rows, time options in columns, points in the footer.
+  Each cell has text for screen readers, so the answer is not shown by colour alone.
+  Locals: voting (times, table), currentUserId.
+%>
+<%
+  const cellText = { yes: 'Can go', maybe: 'Maybe', no: "Can't" };
+  const cellIcon = { yes: 'check-plain', no: 'x' };
+%>
+<div class="table-scroll">
+  <table class="av-grid">
+    <thead>
+      <tr>
+        <th scope="col" class="muted member-col">Member</th>
+        <% voting.times.forEach((time) => { %>
+          <th scope="col" class="small"><%= time.shortDate %><br><span class="muted"><%= time.startTime %></span></th>
+        <% }) %>
+      </tr>
+    </thead>
+    <tbody>
+      <% voting.table.forEach((row) => { %>
+        <tr>
+          <th scope="row" class="member-col">
+            <span class="row member-cell"><%- include('avatar', { user: row.user, size: 30 }) %><span><%= row.user.name %><%= row.isMe ? ' (you)' : '' %></span></span>
+          </th>
+          <% row.cells.forEach((answer) => { %>
+            <td>
+              <% if (answer) { %>
+                <span class="cell <%= answer %>">
+                  <% if (answer === 'maybe') { %><span aria-hidden="true">?</span><% } else { %><%- include('icon', { name: cellIcon[answer], size: 16, strokeWidth: 2.4 }) %><% } %>
+                  <span class="sr-only"><%= cellText[answer] %></span>
+                </span>
+              <% } else { %>
+                <span class="cell none"><span aria-hidden="true">—</span><span class="sr-only">No answer</span></span>
+              <% } %>
+            </td>
+          <% }) %>
+        </tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" class="member-col">Points</th>
+        <% voting.times.forEach((time) => { %><td><b class="<%= time.isBest ? 'best-score' : '' %>"><%= time.score %></b></td><% }) %>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<p class="muted tiny">Can go = 2 points, Maybe = 1, Can't = 0.</p>

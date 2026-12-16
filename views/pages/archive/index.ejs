@@ -1,0 +1,51 @@
+<%#
+  Archive (F8.4): done and cancelled hangouts from the user's groups.
+  Search and the status filter are a GET form, so the URL keeps them (/archive?q=pizza&status=done).
+%>
+<div class="archive">
+  <h1 class="pg-h page-title">Archive</h1>
+
+  <form class="row archive-filters" method="get" action="/archive" role="search">
+    <label class="archive-search">
+      <span class="sr-only">Search the archive</span>
+      <%- include('../../partials/icon', { name: 'search', size: 18 }) %>
+      <input type="search" name="q" value="<%= search %>" placeholder="Search hangouts…">
+    </label>
+    <fieldset class="row filter-group">
+      <legend class="sr-only">Status</legend>
+      <% filters.forEach((filter) => { %>
+        <label class="filter-option">
+          <input type="radio" name="status" value="<%= filter.value %>"<%= status === filter.value ? ' checked' : '' %>>
+          <span><%= filter.label %></span>
+        </label>
+      <% }) %>
+    </fieldset>
+    <button class="btn btn-sm" type="submit">Show</button>
+  </form>
+
+  <% if (months.length === 0) { %>
+    <section class="empty">
+      <span class="cat bg-yellow empty-icon"><%- include('../../partials/icon', { name: 'clock', size: 28 }) %></span>
+      <h2 class="sh"><%= search || status !== 'all' ? 'Nothing found' : 'Nothing here yet' %></h2>
+      <p class="muted"><%= search || status !== 'all' ? 'Try another search or filter.' : 'Hangouts that are done or cancelled end up here.' %></p>
+      <% if (search || status !== 'all') { %><a class="btn2" href="/archive">Show everything</a><% } %>
+    </section>
+  <% } else { %>
+    <div class="card archive-list">
+      <% months.forEach(({ month, hangouts }) => { %>
+        <p class="lbl archive-month"><%= month %></p>
+        <% hangouts.forEach((hangout) => { %>
+          <a class="row archive-row" href="/hangouts/<%= hangout.id %>">
+            <span class="archive-date"><span class="muted tiny"><%= hangout.weekday %></span><span class="disp"><%= hangout.day %></span></span>
+            <span class="cat<%= hangout.isCancelled ? ' is-muted' : '' %>" aria-hidden="true"><%- include('../../partials/icon', { name: hangout.icon, size: 22 }) %></span>
+            <span class="archive-text">
+              <b class="<%= hangout.isCancelled ? 'struck' : '' %>"><%= hangout.title %></b>
+              <span class="muted small"><%= hangout.groupName %><% if (hangout.placeName) { %> · <%= hangout.placeName %><% } %></span>
+            </span>
+            <span class="chip <%= hangout.chip.className %>"><%= hangout.chip.label %></span>
+          </a>
+        <% }) %>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

@@ -1,0 +1,10 @@
+<div class="invite-page">
+  <form class="card cream invite-card" method="post" action="<%= joinPath %>">
+    <h1 class="invite-title">You're invited.</h1>
+    <%- include('../../partials/invite-summary', { group }) %>
+    <div class="row invite-actions">
+      <a class="btn2 btnx btn-ghost" href="/dashboard">Not now</a>
+      <button class="btn btnx" type="submit">Join group</button>
+    </div>
+  </form>
+</div>

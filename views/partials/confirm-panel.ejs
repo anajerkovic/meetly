@@ -1,0 +1,39 @@
+<%#
+  Confirm hangout (F8.1). A disclosure instead of a modal, so it works
+  without JavaScript. Times are listed best first; the best time and place are preselected.
+  Locals: hangout, voting.
+%>
+<details class="card confirm-card">
+  <summary class="btn full">Confirm hangout</summary>
+  <form class="confirm-form onwhite" method="post" action="/hangouts/<%= hangout.id %>/confirm">
+    <fieldset class="picker">
+      <legend class="lbl">Time</legend>
+      <% voting.confirmTimes.forEach((time) => { %>
+        <label class="opt-choice">
+          <input type="radio" name="timeOptionId" value="<%= time.id %>"<%= time.checked ? ' checked' : '' %>>
+          <span class="opt">
+            <span class="radio" aria-hidden="true"></span>
+            <span class="opt-text"><b><%= time.label %></b><span class="muted small"><%= time.counts.yes %> can go · <%= time.counts.maybe %> maybe</span></span>
+            <% if (time.isBest) { %><span class="chip yes">Best</span><% } %>
+          </span>
+        </label>
+      <% }) %>
+    </fieldset>
+    <% if (voting.places.length > 0) { %>
+      <fieldset class="picker">
+        <legend class="lbl">Place</legend>
+        <% voting.places.forEach((place) => { %>
+          <label class="opt-choice">
+            <input type="radio" name="placeOptionId" value="<%= place.id %>"<%= place.checked ? ' checked' : '' %>>
+            <span class="opt">
+              <span class="radio" aria-hidden="true"></span>
+              <span class="opt-text"><b><%= place.name %></b><span class="muted small"><%= place.voteCount %> <%= place.voteCount === 1 ? 'vote' : 'votes' %></span></span>
+            </span>
+          </label>
+        <% }) %>
+      </fieldset>
+    <% } %>
+    <p class="small">Voting closes and everyone sees the chosen time and place.</p>
+    <button class="btn btnx full" type="submit">Confirm</button>
+  </form>
+</details>

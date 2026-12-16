@@ -1,0 +1,4 @@
+<%# One member: avatar, name, admin chip. Locals: member (with .user), currentUserId. %>
+<%- include('avatar', { user: member.user }) %>
+<span class="mem-name"><%= member.user.name %><% if (member.userId === currentUserId) { %> (you)<% } %></span>
+<% if (member.role === 'admin') { %><span class="chip teal">admin</span><% } %>

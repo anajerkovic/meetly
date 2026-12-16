@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body>
+  <%# Keyboard users can jump past the sidebar straight to the page. %>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <%- include('../partials/sidebar') %>
+    <main class="content" id="main" tabindex="-1">
+      <%- include('../partials/flash') %>
+      <%- body %>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<%# Who invites, which group, who is in it. Shared by the guest and signed-in invite pages. Locals: group. %>
+<div class="invite-summary">
+  <% if (group.createdBy) { %>
+    <%- include('avatar', { user: group.createdBy, size: 56 }) %>
+    <p><b><%= group.createdBy.name %></b> invited you to join</p>
+  <% } else { %>
+    <p>You're invited to join</p>
+  <% } %>
+  <p class="disp invite-group-name"><%= group.name %></p>
+  <% if (group.description) { %><p class="muted"><%= group.description %></p><% } %>
+  <div class="row invite-members">
+    <div class="stack"><% group.previewMembers.forEach((user) => { %><%- include('avatar', { user, size: 34 }) %><% }) %></div>
+    <span class="small">
+      <%= group.memberCount %> <%= group.memberCount === 1 ? 'member' : 'members' %>
+      <% if (group.activeHangoutCount > 0) { %>· <%= group.activeHangoutCount %> <%= group.activeHangoutCount === 1 ? 'hangout' : 'hangouts' %> planned<% } %>
+    </span>
+  </div>
+</div>

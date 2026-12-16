@@ -1,0 +1,10 @@
+<section class="box invite-box">
+  <a class="logo" href="/">MEETLY.</a>
+  <h1 class="invite-title">You're invited.</h1>
+  <%- include('../../partials/invite-summary', { group }) %>
+  <p class="small center">To join, create an account or log in first. You'll come right back here.</p>
+  <div class="auth-actions">
+    <a class="btn full btnx auth-submit" href="<%= registerUrl %>">Register and join</a>
+    <a class="btn2 full btnx btn-ghost" href="<%= loginUrl %>">I have an account</a>
+  </div>
+</section>

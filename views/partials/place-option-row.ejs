@@ -1,0 +1,31 @@
+<%#
+  One place on the hangout page (F6): name, note, address and map link, votes with avatars,
+  and the member's vote as a checkbox styled as a button. Locals: place, editable.
+%>
+<div class="option-row place-option<%= place.isBest ? ' is-best' : '' %><%= place.isFinal ? ' is-final' : '' %>">
+  <span class="option-icon"><%- include('icon', { name: 'pin', size: 20 }) %></span>
+  <div class="option-info">
+    <div class="row option-title">
+      <b><%= place.name %></b>
+      <% if (place.note) { %><span class="chip crm"><%= place.note %></span><% } %>
+      <% if (place.isFinal) { %><span class="chip yes">Chosen</span><% } %>
+    </div>
+    <% if (place.address || place.mapsUrl) { %>
+      <span class="muted small">
+        <%= place.address ?? '' %><% if (place.address && place.mapsUrl) { %> · <% } %>
+        <% if (place.mapsUrl) { %><a class="link" href="<%= place.mapsUrl %>" target="_blank" rel="noopener noreferrer">Open map</a><% } %>
+      </span>
+    <% } %>
+    <div class="row place-votes">
+      <div class="bar place-bar" aria-hidden="true"><span class="bar-place" style="width: <%= place.percent %>%"></span></div>
+      <span class="small votes-count"><%= place.voteCount %> <%= place.voteCount === 1 ? 'vote' : 'votes' %></span>
+      <span class="stack"><% place.voters.forEach((user) => { %><%- include('avatar', { user, size: 26 }) %><% }) %></span>
+    </div>
+  </div>
+  <label class="vote-toggle">
+    <input type="checkbox" name="placeVote" value="<%= place.id %>"<%= place.isMine ? ' checked' : '' %><%= editable ? '' : ' disabled' %>>
+    <span class="vote-off">Vote</span>
+    <span class="vote-on"><%- include('icon', { name: 'check-plain', size: 16, strokeWidth: 2.4 }) %>Your vote</span>
+    <span class="sr-only"> for <%= place.name %></span>
+  </label>
+</div>

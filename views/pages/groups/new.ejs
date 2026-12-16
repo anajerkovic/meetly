@@ -1,0 +1,10 @@
+<%- include('../../partials/back-link', { href: '/groups', label: 'My groups' }) %>
+<h1 class="pg-h page-title">New group</h1>
+
+<form class="card cream onwhite form-card" method="post" action="/groups/new">
+  <%- include('../../partials/group-fields') %>
+  <div class="row form-actions">
+    <a class="btn2 btn-ghost" href="/groups">Cancel</a>
+    <button class="btn" type="submit">Create group</button>
+  </div>
+</form>

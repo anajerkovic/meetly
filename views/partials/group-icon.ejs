@@ -1,0 +1,3 @@
+<%# The group's icon on its colour. Locals: group, size (px, default 48). %>
+<% const iconBox = locals.size || 48; %>
+<span class="cat bg-<%= group.color %>" style="width: <%= iconBox %>px; height: <%= iconBox %>px" aria-hidden="true"><%- include('icon', { name: group.icon, size: Math.round(iconBox / 2) }) %></span>

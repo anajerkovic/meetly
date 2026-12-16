@@ -1,0 +1,25 @@
+<%# GET /hangouts/new: a hangout belongs to a group, so the user picks one first. %>
+<h1 class="pg-h page-title">New hangout</h1>
+
+<% if (groups.length === 0) { %>
+  <section class="empty">
+    <span class="cat bg-yellow empty-icon"><%- include('../../partials/icon', { name: 'users', size: 28 }) %></span>
+    <h2 class="sh">No groups yet</h2>
+    <p class="muted">Hangouts are planned inside a group. Create one and invite your friends first.</p>
+    <a class="btn" href="/groups/new">Create a group</a>
+  </section>
+<% } else { %>
+  <p class="muted pick-intro">Which group is this hangout for?</p>
+  <div class="pick-list">
+    <% groups.forEach((group) => { %>
+      <a class="card hangout-row" href="/groups/<%= group.id %>/hangouts/new">
+        <%- include('../../partials/group-icon', { group, size: 48 }) %>
+        <span class="hangout-row-text">
+          <b><%= group.name %></b>
+          <span class="muted small"><%= group.memberCount %> <%= group.memberCount === 1 ? 'member' : 'members' %></span>
+        </span>
+        <%- include('../../partials/icon', { name: 'chevron-right', size: 18 }) %>
+      </a>
+    <% }) %>
+  </div>
+<% } %>

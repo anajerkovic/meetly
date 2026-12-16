@@ -1,0 +1,9 @@
+<%# A hangout row on the group page. Locals: hangout (id, title, icon, detail, chip). %>
+<a class="card hangout-row" href="/hangouts/<%= hangout.id %>">
+  <span class="cat" aria-hidden="true"><%- include('icon', { name: hangout.icon, size: 24 }) %></span>
+  <span class="hangout-row-text">
+    <b><%= hangout.title %></b>
+    <span class="muted small"><%= hangout.detail %></span>
+  </span>
+  <span class="chip <%= hangout.chip.className %>"><%= hangout.chip.label %></span>
+</a>

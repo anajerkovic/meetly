@@ -1,0 +1,37 @@
+<%#
+  One time option on the hangout page (F5.1, F5.2, F7.2): date, results bar, summary line and
+  the member's Can go / Maybe / Can't choice (radios styled as a segmented button).
+  Locals: time, editable (voting open).
+%>
+<%
+  const choices = [
+    { value: 'yes', label: 'Can go', className: 'y' },
+    { value: 'maybe', label: 'Maybe', className: 'm' },
+    { value: 'no', label: "Can't", className: 'n' },
+  ];
+%>
+<div class="option-row<%= time.isBest ? ' is-best' : '' %><%= time.isFinal ? ' is-final' : '' %>">
+  <div class="option-info">
+    <div class="row option-title">
+      <b><%= time.date %></b>
+      <span class="muted"><%= time.time %></span>
+      <% if (time.isBest) { %><span class="chip yes"><%- include('icon', { name: 'star', size: 14 }) %>Best option</span><% } %>
+      <% if (time.isFinal) { %><span class="chip yes">Chosen</span><% } %>
+    </div>
+    <div class="bar option-bar" aria-hidden="true">
+      <span class="bar-yes" style="width: <%= time.bar.yes %>%"></span>
+      <span class="bar-maybe" style="width: <%= time.bar.maybe %>%"></span>
+      <span class="bar-no" style="width: <%= time.bar.no %>%"></span>
+    </div>
+    <span class="muted tiny"><%= time.counts.yes %> can go · <%= time.counts.maybe %> maybe · <%= time.counts.no %> can't · <%= time.noAnswer %> no answer</span>
+  </div>
+  <fieldset class="seg seg-choice">
+    <legend class="sr-only">Your availability on <%= time.date %>, <%= time.time %></legend>
+    <% choices.forEach((choice) => { %>
+      <label class="seg-option">
+        <input type="radio" name="<%= time.fieldName %>" value="<%= choice.value %>"<%= time.myAnswer === choice.value ? ' checked' : '' %><%= editable ? '' : ' disabled' %>>
+        <span class="<%= choice.className %>"><%= choice.label %></span>
+      </label>
+    <% }) %>
+  </fieldset>
+</div>
